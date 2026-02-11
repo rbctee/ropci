@@ -20,6 +20,7 @@ import (
 var (
 	UserAgent string
 	Verbose   bool
+	Proxy     string
 )
 
 func DoRequest(client *http.Client, graphuri string, apiVersion string, path string, outputFormat string,

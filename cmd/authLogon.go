@@ -100,7 +100,7 @@ func logon(tokch chan authLogonResult, conf *models.OAuth2Config, displayName st
 	r := authLogonResult{Token: t, Conf: conf}
 
 	client := &http.Client{
-		Transport: &utils.UserAgentRoundTripper{},
+		Transport: &utils.UserAgentRoundTripper{Next: utils.GetTransport()},
 	}
 
 	// if utils.Verbose {

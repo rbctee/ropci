@@ -85,7 +85,7 @@ func authUsingDeviceCodeInitiate() (*models.DeviceCodeResponse, error) {
 	}
 
 	client := &http.Client{
-		Transport: &utils.UserAgentRoundTripper{},
+		Transport: &utils.UserAgentRoundTripper{Next: utils.GetTransport()},
 	}
 
 	req, err := client.PostForm(utils.GetAzureDeviceCodeEndpoint(authTenant), form)
@@ -145,7 +145,7 @@ func authUsingDeviceCodeGetAccessToken(deviceCode string) (*models.Token, error)
 	}
 
 	client := &http.Client{
-		Transport: &utils.UserAgentRoundTripper{},
+		Transport: &utils.UserAgentRoundTripper{Next: utils.GetTransport()},
 	}
 
 	req, err := client.PostForm(utils.GetAzureTokenEndpoint(authTenant), form)

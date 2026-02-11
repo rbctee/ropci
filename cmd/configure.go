@@ -63,6 +63,15 @@ func configureRopci() {
 		fmt.Print("*** Error reading password.", err)
 		os.Exit(1)
 	}
+	fmt.Println()
+
+	fmt.Print("Enter HTTP proxy if needed (e.g. http://localhost:8080): ")
+	proxy, err := reader.ReadString('\n')
+	if err != nil {
+		fmt.Print("*** Error reading proxy information.", err)
+		os.Exit(1)
+	}
+	proxy = strings.TrimSpace(proxy)
 
 	// Create the config file
 	cfgFile, err := os.Create(".ropci.yaml")
@@ -77,6 +86,7 @@ func configureRopci() {
 		line = strings.Replace(line, "%%USERNAME%%", user, -1)
 		line = strings.Replace(line, "%%TENANT%%", tenant, -1)
 		line = strings.Replace(line, "%%PASSWORD%%", string(bytes), -1)
+		line = strings.Replace(line, "%%PROXY%%", proxy, -1)
 
 		cfgFile.WriteString(line + "\n")
 	}

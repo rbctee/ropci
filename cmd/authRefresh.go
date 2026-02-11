@@ -76,7 +76,7 @@ func refresh() {
 	}
 
 	client := &http.Client{
-		Transport: &utils.UserAgentRoundTripper{},
+		Transport: &utils.UserAgentRoundTripper{Next: utils.GetTransport()},
 	}
 	req, err := client.PostForm(utils.GetAzureTokenEndpoint(authTenant), form)
 	if err != nil {

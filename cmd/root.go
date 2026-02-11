@@ -30,6 +30,7 @@ var (
 	rootShowVersion    bool
 	rootOutputFormat   string
 	rootOutputFilename string
+	rootProxy          string
 
 	mainClient         *http.Client
 	rootTokenCacheFile string
@@ -82,6 +83,9 @@ func init() {
 	rootCmd.PersistentFlags().StringVarP(&rootOutputFormat, "format", "", "table", "Output results in table, csv or json (when applicable)")
 	rootCmd.PersistentFlags().StringVarP(&rootGraphUri, "graphuri", "G", "https://graph.microsoft.com/beta", "Graph API endpoint/version to call")
 	rootCmd.PersistentFlags().StringVarP(&rootAzureMgmtUri, "azureuri", "A", "https://management.azure.com", "Azure Resource Management Uri")
+	rootCmd.PersistentFlags().StringVarP(&rootProxy, "proxy", "", "", "HTTP proxy to use for requests (e.g. http://localhost:8080)")
+
+	viper.BindPFlags(rootCmd.PersistentFlags())
 }
 
 // initConfig reads in config file and ENV variables if set.
@@ -178,9 +182,11 @@ func readViperSettings() {
 	authEnterPassword = viper.GetBool("enter-password")
 	rootGraphUri = viper.GetString("graphuri")
 	rootAzureMgmtUri = viper.GetString("azureuri")
+	rootProxy = viper.GetString("proxy")
 
 	utils.Verbose = rootVerbose
 	utils.UserAgent = viper.GetString("useragent")
+	utils.Proxy = rootProxy
 
 	rootTokenCacheFile = tokenCacheFile
 
@@ -202,6 +208,7 @@ func readViperSettings() {
 		fmt.Printf("Username:  %s\n", authUsername)
 		fmt.Printf("ClientID:  %s\n", authClientID)
 		fmt.Printf("Scopes:    %s\n", authScopes)
+		fmt.Printf("Proxy:     %s\n", utils.Proxy)
 	}
 
 	if authEnterPassword || authPassword == "" {
@@ -234,7 +241,8 @@ func getHttpClientForClientID(tokenCacheFilename string, displayName string, cli
 		},
 	}
 
-	hc := &http.Client{Transport: &utils.UserAgentRoundTripper{}}
+	transport := utils.GetTransport()
+	hc := &http.Client{Transport: &utils.UserAgentRoundTripper{Next: transport}}
 	ctx := context.WithValue(context.Background(), oauth2.HTTPClient, hc)
 	tk := &oauth2.Token{TokenType: "Bearer"}
 

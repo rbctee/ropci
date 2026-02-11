@@ -60,7 +60,7 @@ func upload() {
 
 	httpClient := &http.Client{
 		Timeout:   2 * time.Second,
-		Transport: &utils.UserAgentRoundTripper{},
+		Transport: &utils.UserAgentRoundTripper{Next: utils.GetTransport()},
 	}
 	_ = context.WithValue(context.Background(), oauth2.HTTPClient, httpClient)
 
